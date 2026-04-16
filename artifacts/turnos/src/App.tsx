@@ -15,6 +15,9 @@ import AdminAppointments from "@/pages/admin/appointments";
 import ManageDashboard from "@/pages/manage/dashboard";
 import ManageAppointments from "@/pages/manage/appointments";
 import ManageServices from "@/pages/manage/services";
+import ManageLogin from "@/pages/manage/login";
+import { ManageAuthGuard } from "@/components/manage/auth-guard";
+import { useParams } from "wouter";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,6 +27,21 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function GuardedManageDashboard() {
+  const { slug } = useParams<{ slug: string }>();
+  return <ManageAuthGuard slug={slug}><ManageDashboard /></ManageAuthGuard>;
+}
+
+function GuardedManageAppointments() {
+  const { slug } = useParams<{ slug: string }>();
+  return <ManageAuthGuard slug={slug}><ManageAppointments /></ManageAuthGuard>;
+}
+
+function GuardedManageServices() {
+  const { slug } = useParams<{ slug: string }>();
+  return <ManageAuthGuard slug={slug}><ManageServices /></ManageAuthGuard>;
+}
 
 function AppRouter() {
   return (
@@ -41,9 +59,10 @@ function AppRouter() {
       <Route path="/admin/appointments" component={AdminAppointments} />
 
       {/* Owner Manage Routes */}
-      <Route path="/manage/:slug" component={ManageDashboard} />
-      <Route path="/manage/:slug/appointments" component={ManageAppointments} />
-      <Route path="/manage/:slug/services" component={ManageServices} />
+      <Route path="/manage/:slug/login" component={ManageLogin} />
+      <Route path="/manage/:slug" component={GuardedManageDashboard} />
+      <Route path="/manage/:slug/appointments" component={GuardedManageAppointments} />
+      <Route path="/manage/:slug/services" component={GuardedManageServices} />
       
       <Route component={NotFound} />
     </Switch>

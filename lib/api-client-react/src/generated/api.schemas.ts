@@ -38,6 +38,10 @@ export interface Barbershop {
   email?: string | null;
   paymentEnabled: boolean;
   paymentProvider?: string | null;
+  mpLink?: string | null;
+  whatsappAlias?: string | null;
+  whatsappPhone?: string | null;
+  requirePaymentToBook: boolean;
   createdAt: string;
   branches?: Branch[];
 }
@@ -51,6 +55,11 @@ export interface CreateBarbershopBody {
   email?: string | null;
   paymentEnabled: boolean;
   paymentProvider?: string | null;
+  ownerPin?: string | null;
+  mpLink?: string | null;
+  whatsappAlias?: string | null;
+  whatsappPhone?: string | null;
+  requirePaymentToBook: boolean;
 }
 
 export interface CreateBranchBody {

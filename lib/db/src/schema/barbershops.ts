@@ -12,6 +12,15 @@ export const barbershopsTable = pgTable("barbershops", {
   email: text("email"),
   paymentEnabled: boolean("payment_enabled").notNull().default(false),
   paymentProvider: text("payment_provider"),
+  // Owner authentication
+  ownerPin: text("owner_pin"),
+  // Mercado Pago integration
+  mpLink: text("mp_link"),
+  // WhatsApp payment option
+  whatsappAlias: text("whatsapp_alias"),
+  whatsappPhone: text("whatsapp_phone"),
+  // Require payment/WhatsApp proof before booking is stored
+  requirePaymentToBook: boolean("require_payment_to_book").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

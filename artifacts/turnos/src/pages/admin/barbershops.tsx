@@ -21,7 +21,12 @@ const formSchema = z.object({
   description: z.string().optional(),
   phone: z.string().optional(),
   email: z.string().email().optional().or(z.literal("")),
+  ownerPin: z.string().optional(),
   paymentEnabled: z.boolean().default(false),
+  requirePaymentToBook: z.boolean().default(false),
+  mpLink: z.string().url().optional().or(z.literal("")),
+  whatsappAlias: z.string().optional(),
+  whatsappPhone: z.string().optional(),
 });
 
 export default function AdminBarbershops() {
@@ -39,7 +44,12 @@ export default function AdminBarbershops() {
       description: "",
       phone: "",
       email: "",
+      ownerPin: "",
       paymentEnabled: false,
+      requirePaymentToBook: false,
+      mpLink: "",
+      whatsappAlias: "",
+      whatsappPhone: "",
     }
   });
 
@@ -50,8 +60,12 @@ export default function AdminBarbershops() {
         description: values.description || null,
         phone: values.phone || null,
         email: values.email || null,
+        ownerPin: values.ownerPin || null,
+        mpLink: values.mpLink || null,
+        whatsappAlias: values.whatsappAlias || null,
+        whatsappPhone: values.whatsappPhone || null,
         logoUrl: null,
-        paymentProvider: null
+        paymentProvider: null,
       }
     }, {
       onSuccess: () => {
@@ -101,15 +115,38 @@ export default function AdminBarbershops() {
                     <FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                 </div>
+                <FormField control={form.control} name="ownerPin" render={({ field }) => (
+                  <FormItem><FormLabel>Owner PIN</FormLabel><FormControl><Input type="password" placeholder="e.g. 1234" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
                 <FormField control={form.control} name="paymentEnabled" render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                     <div className="space-y-0.5">
-                      <FormLabel>Require Payment</FormLabel>
-                      <p className="text-xs text-muted-foreground">Show payment notice on booking.</p>
+                      <FormLabel>Payment Enabled</FormLabel>
+                      <p className="text-xs text-muted-foreground">Show payment options on booking.</p>
                     </div>
                     <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                   </FormItem>
                 )} />
+                <FormField control={form.control} name="requirePaymentToBook" render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Require payment to book</FormLabel>
+                      <p className="text-xs text-muted-foreground">Client must pay/send proof before booking is saved.</p>
+                    </div>
+                    <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="mpLink" render={({ field }) => (
+                  <FormItem><FormLabel>Mercado Pago Link</FormLabel><FormControl><Input placeholder="https://link.mercadopago.com.ar/..." {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={form.control} name="whatsappAlias" render={({ field }) => (
+                    <FormItem><FormLabel>WhatsApp Alias</FormLabel><FormControl><Input placeholder="mi.negocio" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={form.control} name="whatsappPhone" render={({ field }) => (
+                    <FormItem><FormLabel>WhatsApp Phone</FormLabel><FormControl><Input placeholder="5491112345678" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                </div>
                 <Button type="submit" className="w-full" disabled={createShop.isPending}>
                   {createShop.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Create Shop

@@ -21,6 +21,8 @@ tags:
     description: Time slot availability
   - name: dashboard
     description: Dashboard analytics
+  - name: manage-auth
+    description: Owner panel authentication
 
 paths:
   /healthz:
@@ -474,6 +476,77 @@ paths:
                 items:
                   $ref: "#/components/schemas/Appointment"
 
+  /manage/auth:
+    post:
+      operationId: ownerLogin
+      tags: [manage-auth]
+      summary: Authenticate as barbershop owner using PIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OwnerLoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerLoginResponse"
+        "401":
+          description: Invalid PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /manage/auth/check:
+    get:
+      operationId: ownerAuthCheck
+      tags: [manage-auth]
+      summary: Check if owner is authenticated for a barbershop slug
+      parameters:
+        - name: slug
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Auth status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerAuthStatus"
+
+  /manage/auth/logout:
+    post:
+      operationId: ownerLogout
+      tags: [manage-auth]
+      summary: Log out owner session for a barbershop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                slug:
+                  type: string
+              required: [slug]
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                required: [ok]
+
 components:
   schemas:
     HealthStatus:
@@ -520,6 +593,17 @@ components:
         paymentProvider:
           type: string
           nullable: true
+        mpLink:
+          type: string
+          nullable: true
+        whatsappAlias:
+          type: string
+          nullable: true
+        whatsappPhone:
+          type: string
+          nullable: true
+        requirePaymentToBook:
+          type: boolean
         createdAt:
           type: string
         branches:
@@ -531,6 +615,7 @@ components:
         - name
         - slug
         - paymentEnabled
+        - requirePaymentToBook
         - createdAt
 
     CreateBarbershopBody:
@@ -557,10 +642,58 @@ components:
         paymentProvider:
           type: string
           nullable: true
+        ownerPin:
+          type: string
+          nullable: true
+        mpLink:
+          type: string
+          nullable: true
+        whatsappAlias:
+          type: string
+          nullable: true
+        whatsappPhone:
+          type: string
+          nullable: true
+        requirePaymentToBook:
+          type: boolean
       required:
         - name
         - slug
         - paymentEnabled
+        - requirePaymentToBook
+
+    OwnerLoginBody:
+      type: object
+      properties:
+        slug:
+          type: string
+        pin:
+          type: string
+      required:
+        - slug
+        - pin
+
+    OwnerLoginResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        barbershopName:
+          type: string
+      required:
+        - ok
+        - barbershopName
+
+    OwnerAuthStatus:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        barbershopName:
+          type: string
+          nullable: true
+      required:
+        - authenticated
 
     Branch:
       type: object

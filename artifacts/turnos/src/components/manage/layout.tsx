@@ -1,7 +1,9 @@
 import { Link, useLocation } from "wouter";
 import { ReactNode } from "react";
-import { Scissors, CalendarDays, Wrench, LayoutDashboard, ExternalLink } from "lucide-react";
+import { Scissors, CalendarDays, Wrench, LayoutDashboard, ExternalLink, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useOwnerLogout, getOwnerAuthCheckQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface ManageLayoutProps {
   children: ReactNode;
@@ -10,8 +12,16 @@ interface ManageLayoutProps {
 }
 
 export function ManageLayout({ children, barbershopSlug, barbershopName }: ManageLayoutProps) {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
+  const queryClient = useQueryClient();
   const base = `/manage/${barbershopSlug}`;
+
+  const logoutMutation = useOwnerLogout({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getOwnerAuthCheckQueryKey(barbershopSlug) });
+      navigate(`/manage/${barbershopSlug}/login`);
+    },
+  });
 
   const navItems = [
     { href: base, label: "Panel", icon: LayoutDashboard },
@@ -64,6 +74,15 @@ export function ManageLayout({ children, barbershopSlug, barbershopName }: Manag
               <ExternalLink size={16} className="mr-2" />
               Ver página de reservas
             </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            className="w-full justify-start text-sm text-muted-foreground hover:text-destructive"
+            onClick={() => logoutMutation.mutate(barbershopSlug)}
+            disabled={logoutMutation.isPending}
+          >
+            <LogOut size={16} className="mr-2" />
+            Cerrar sesión
           </Button>
         </div>
       </aside>

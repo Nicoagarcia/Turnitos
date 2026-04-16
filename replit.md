@@ -63,11 +63,23 @@ A SaaS platform for booking appointments at barbershops and hair salons. Support
 
 ## Owner Management Panel
 
-Each barbershop owner accesses their panel at `/manage/:slug` — no login needed, just their URL.
+Each barbershop owner accesses their panel at `/manage/:slug`. Protected by PIN authentication.
 
 - `/manage/:slug` — Dashboard with today's stats and upcoming appointments (confirm/decline inline)
 - `/manage/:slug/appointments` — All appointments with branch and status filters
 - `/manage/:slug/services` — Manage services and prices per branch
+
+### Auth
+- Login: `/manage/:slug/login` — PIN entry screen
+- Session stored in a server-side cookie (expires in 7 days)
+- PIN configured per barbershop by super-admin
+- Demo PINs: El Barbero Urbano = `1234`, Don Raúl = `5678`
+
+### Payment per barbershop (configured in Admin)
+- `mpLink` — Mercado Pago payment link shown to client at checkout
+- `whatsappAlias` + `whatsappPhone` — Alias for transfer + WhatsApp to send proof
+- `requirePaymentToBook` — If true, client must pay before booking is confirmed
+- `paymentEnabled` — Whether to show any payment option at all
 
 Examples:
 - El Barbero Urbano: `/manage/el-barbero-urbano`

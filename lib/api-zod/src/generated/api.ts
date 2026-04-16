@@ -27,6 +27,10 @@ export const ListBarbershopsResponseItem = zod.object({
   email: zod.string().nullish(),
   paymentEnabled: zod.boolean(),
   paymentProvider: zod.string().nullish(),
+  mpLink: zod.string().nullish(),
+  whatsappAlias: zod.string().nullish(),
+  whatsappPhone: zod.string().nullish(),
+  requirePaymentToBook: zod.boolean(),
   createdAt: zod.string(),
   branches: zod
     .array(
@@ -60,6 +64,11 @@ export const CreateBarbershopBody = zod.object({
   email: zod.string().nullish(),
   paymentEnabled: zod.boolean(),
   paymentProvider: zod.string().nullish(),
+  ownerPin: zod.string().nullish(),
+  mpLink: zod.string().nullish(),
+  whatsappAlias: zod.string().nullish(),
+  whatsappPhone: zod.string().nullish(),
+  requirePaymentToBook: zod.boolean(),
 });
 
 /**
@@ -79,6 +88,10 @@ export const GetBarbershopResponse = zod.object({
   email: zod.string().nullish(),
   paymentEnabled: zod.boolean(),
   paymentProvider: zod.string().nullish(),
+  mpLink: zod.string().nullish(),
+  whatsappAlias: zod.string().nullish(),
+  whatsappPhone: zod.string().nullish(),
+  requirePaymentToBook: zod.boolean(),
   createdAt: zod.string(),
   branches: zod
     .array(
@@ -115,6 +128,11 @@ export const UpdateBarbershopBody = zod.object({
   email: zod.string().nullish(),
   paymentEnabled: zod.boolean(),
   paymentProvider: zod.string().nullish(),
+  ownerPin: zod.string().nullish(),
+  mpLink: zod.string().nullish(),
+  whatsappAlias: zod.string().nullish(),
+  whatsappPhone: zod.string().nullish(),
+  requirePaymentToBook: zod.boolean(),
 });
 
 export const UpdateBarbershopResponse = zod.object({
@@ -127,6 +145,10 @@ export const UpdateBarbershopResponse = zod.object({
   email: zod.string().nullish(),
   paymentEnabled: zod.boolean(),
   paymentProvider: zod.string().nullish(),
+  mpLink: zod.string().nullish(),
+  whatsappAlias: zod.string().nullish(),
+  whatsappPhone: zod.string().nullish(),
+  requirePaymentToBook: zod.boolean(),
   createdAt: zod.string(),
   branches: zod
     .array(
@@ -626,3 +648,39 @@ export const GetUpcomingAppointmentsResponseItem = zod.object({
 export const GetUpcomingAppointmentsResponse = zod.array(
   GetUpcomingAppointmentsResponseItem,
 );
+
+/**
+ * @summary Authenticate as barbershop owner using PIN
+ */
+export const OwnerLoginBody = zod.object({
+  slug: zod.string(),
+  pin: zod.string(),
+});
+
+export const OwnerLoginResponse = zod.object({
+  ok: zod.boolean(),
+  barbershopName: zod.string(),
+});
+
+/**
+ * @summary Check if owner is authenticated for a barbershop slug
+ */
+export const OwnerAuthCheckParams = zod.object({
+  slug: zod.string(),
+});
+
+export const OwnerAuthCheckResponse = zod.object({
+  authenticated: zod.boolean(),
+  barbershopName: zod.string().nullish(),
+});
+
+/**
+ * @summary Log out owner session for a barbershop
+ */
+export const OwnerLogoutBody = zod.object({
+  slug: zod.string(),
+});
+
+export const OwnerLogoutResponse = zod.object({
+  ok: zod.boolean(),
+});
