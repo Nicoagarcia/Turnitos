@@ -12,6 +12,9 @@ import AdminBarbershops from "@/pages/admin/barbershops";
 import AdminBarbershopDetail from "@/pages/admin/barbershop-detail";
 import AdminBranchDetail from "@/pages/admin/branch-detail";
 import AdminAppointments from "@/pages/admin/appointments";
+import ManageDashboard from "@/pages/manage/dashboard";
+import ManageAppointments from "@/pages/manage/appointments";
+import ManageServices from "@/pages/manage/services";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,6 +39,11 @@ function AppRouter() {
       <Route path="/admin/barbershops/:id" component={AdminBarbershopDetail} />
       <Route path="/admin/branches/:id" component={AdminBranchDetail} />
       <Route path="/admin/appointments" component={AdminAppointments} />
+
+      {/* Owner Manage Routes */}
+      <Route path="/manage/:slug" component={ManageDashboard} />
+      <Route path="/manage/:slug/appointments" component={ManageAppointments} />
+      <Route path="/manage/:slug/services" component={ManageServices} />
       
       <Route component={NotFound} />
     </Switch>

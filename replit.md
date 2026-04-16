@@ -61,6 +61,18 @@ A SaaS platform for booking appointments at barbershops and hair salons. Support
 - El Barbero Urbano (ID: 1) — 2 branches, payment enabled
 - Don Raúl Peluquería (ID: 2) — 1 branch, no payment
 
+## Owner Management Panel
+
+Each barbershop owner accesses their panel at `/manage/:slug` — no login needed, just their URL.
+
+- `/manage/:slug` — Dashboard with today's stats and upcoming appointments (confirm/decline inline)
+- `/manage/:slug/appointments` — All appointments with branch and status filters
+- `/manage/:slug/services` — Manage services and prices per branch
+
+Examples:
+- El Barbero Urbano: `/manage/el-barbero-urbano`
+- Don Raúl: `/manage/don-raul`
+
 ## Frontend Pages
 
 - `/` — Landing page / SaaS homepage
