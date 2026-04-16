@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: TurnoFácil - Barbershop booking SaaS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: barbershops
+    description: Barbershop management
+  - name: branches
+    description: Branch management
+  - name: services
+    description: Service management
+  - name: appointments
+    description: Appointment booking
+  - name: availability
+    description: Time slot availability
+  - name: dashboard
+    description: Dashboard analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,445 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /barbershops:
+    get:
+      operationId: listBarbershops
+      tags: [barbershops]
+      summary: List all barbershops
+      responses:
+        "200":
+          description: List of barbershops
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Barbershop"
+    post:
+      operationId: createBarbershop
+      tags: [barbershops]
+      summary: Create a new barbershop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBarbershopBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Barbershop"
+
+  /barbershops/{id}:
+    get:
+      operationId: getBarbershop
+      tags: [barbershops]
+      summary: Get barbershop by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Barbershop detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Barbershop"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateBarbershop
+      tags: [barbershops]
+      summary: Update barbershop
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBarbershopBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Barbershop"
+
+  /barbershops/{id}/branches:
+    get:
+      operationId: listBarbershopBranches
+      tags: [branches]
+      summary: List branches of a barbershop
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of branches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Branch"
+
+  /branches:
+    post:
+      operationId: createBranch
+      tags: [branches]
+      summary: Create a new branch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBranchBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+
+  /branches/{id}:
+    get:
+      operationId: getBranch
+      tags: [branches]
+      summary: Get branch by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Branch detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+    put:
+      operationId: updateBranch
+      tags: [branches]
+      summary: Update branch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBranchBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+    delete:
+      operationId: deleteBranch
+      tags: [branches]
+      summary: Delete branch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /branches/{id}/services:
+    get:
+      operationId: listBranchServices
+      tags: [services]
+      summary: List services offered at a branch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+
+  /services:
+    post:
+      operationId: createService
+      tags: [services]
+      summary: Create a service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+
+  /services/{id}:
+    put:
+      operationId: updateService
+      tags: [services]
+      summary: Update a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+    delete:
+      operationId: deleteService
+      tags: [services]
+      summary: Delete a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /branches/{id}/availability:
+    get:
+      operationId: getBranchAvailability
+      tags: [availability]
+      summary: Get available time slots for a branch on a given date
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            description: Date in YYYY-MM-DD format
+        - name: serviceId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Available slots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityResponse"
+
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List appointments with optional filters
+      parameters:
+        - name: branchId
+          in: query
+          schema:
+            type: integer
+        - name: date
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Book a new appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAppointmentBody"
+      responses:
+        "201":
+          description: Created appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "409":
+          description: Time slot unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /appointments/{id}:
+    get:
+      operationId: getAppointment
+      tags: [appointments]
+      summary: Get appointment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Appointment detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    put:
+      operationId: updateAppointment
+      tags: [appointments]
+      summary: Update appointment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAppointmentBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    delete:
+      operationId: cancelAppointment
+      tags: [appointments]
+      summary: Cancel appointment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics for a barbershop
+      parameters:
+        - name: barbershopId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/upcoming:
+    get:
+      operationId: getUpcomingAppointments
+      tags: [dashboard]
+      summary: Get upcoming appointments across all branches
+      parameters:
+        - name: barbershopId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Upcoming appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +484,352 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    Barbershop:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        logoUrl:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        paymentEnabled:
+          type: boolean
+        paymentProvider:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        branches:
+          type: array
+          items:
+            $ref: "#/components/schemas/Branch"
+      required:
+        - id
+        - name
+        - slug
+        - paymentEnabled
+        - createdAt
+
+    CreateBarbershopBody:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        paymentEnabled:
+          type: boolean
+        paymentProvider:
+          type: string
+          nullable: true
+      required:
+        - name
+        - slug
+        - paymentEnabled
+
+    Branch:
+      type: object
+      properties:
+        id:
+          type: integer
+        barbershopId:
+          type: integer
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        openTime:
+          type: string
+        closeTime:
+          type: string
+        slotDurationMinutes:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - barbershopId
+        - name
+        - address
+        - city
+        - openTime
+        - closeTime
+        - slotDurationMinutes
+        - isActive
+        - createdAt
+
+    CreateBranchBody:
+      type: object
+      properties:
+        barbershopId:
+          type: integer
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        openTime:
+          type: string
+        closeTime:
+          type: string
+        slotDurationMinutes:
+          type: integer
+        isActive:
+          type: boolean
+      required:
+        - barbershopId
+        - name
+        - address
+        - city
+        - openTime
+        - closeTime
+        - slotDurationMinutes
+        - isActive
+
+    Service:
+      type: object
+      properties:
+        id:
+          type: integer
+        branchId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        durationMinutes:
+          type: integer
+        price:
+          type: number
+        isActive:
+          type: boolean
+      required:
+        - id
+        - branchId
+        - name
+        - durationMinutes
+        - price
+        - isActive
+
+    CreateServiceBody:
+      type: object
+      properties:
+        branchId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        durationMinutes:
+          type: integer
+        price:
+          type: number
+        isActive:
+          type: boolean
+      required:
+        - branchId
+        - name
+        - durationMinutes
+        - price
+        - isActive
+
+    AvailabilityResponse:
+      type: object
+      properties:
+        date:
+          type: string
+        branchId:
+          type: integer
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimeSlot"
+      required:
+        - date
+        - branchId
+        - slots
+
+    TimeSlot:
+      type: object
+      properties:
+        time:
+          type: string
+        available:
+          type: boolean
+      required:
+        - time
+        - available
+
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: integer
+        branchId:
+          type: integer
+        serviceId:
+          type: integer
+        clientName:
+          type: string
+        clientEmail:
+          type: string
+          nullable: true
+        clientPhone:
+          type: string
+          nullable: true
+        date:
+          type: string
+        time:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+        notes:
+          type: string
+          nullable: true
+        paymentStatus:
+          type: string
+          enum: [not_required, pending, paid]
+          nullable: true
+        totalAmount:
+          type: number
+          nullable: true
+        createdAt:
+          type: string
+        branch:
+          $ref: "#/components/schemas/Branch"
+          nullable: true
+        service:
+          $ref: "#/components/schemas/Service"
+          nullable: true
+      required:
+        - id
+        - branchId
+        - serviceId
+        - clientName
+        - date
+        - time
+        - status
+        - createdAt
+
+    CreateAppointmentBody:
+      type: object
+      properties:
+        branchId:
+          type: integer
+        serviceId:
+          type: integer
+        clientName:
+          type: string
+        clientEmail:
+          type: string
+          nullable: true
+        clientPhone:
+          type: string
+          nullable: true
+        date:
+          type: string
+        time:
+          type: string
+        notes:
+          type: string
+          nullable: true
+      required:
+        - branchId
+        - serviceId
+        - clientName
+        - date
+        - time
+
+    UpdateAppointmentBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+        notes:
+          type: string
+          nullable: true
+        paymentStatus:
+          type: string
+          enum: [not_required, pending, paid]
+          nullable: true
+      required:
+        - status
+
+    DashboardStats:
+      type: object
+      properties:
+        totalAppointmentsToday:
+          type: integer
+        totalAppointmentsThisWeek:
+          type: integer
+        totalRevenue:
+          type: number
+        pendingAppointments:
+          type: integer
+        confirmedAppointments:
+          type: integer
+        cancelledAppointments:
+          type: integer
+        totalBranches:
+          type: integer
+        totalServices:
+          type: integer
+      required:
+        - totalAppointmentsToday
+        - totalAppointmentsThisWeek
+        - totalRevenue
+        - pendingAppointments
+        - confirmedAppointments
+        - cancelledAppointments
+        - totalBranches
+        - totalServices
