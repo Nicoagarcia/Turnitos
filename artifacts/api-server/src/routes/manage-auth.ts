@@ -1,4 +1,6 @@
 import { Router, Request, Response } from "express";
+import rateLimit from "express-rate-limit";
+import bcrypt from "bcryptjs";
 import { db } from "@workspace/db";
 import { barbershopsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
@@ -6,10 +8,15 @@ import { OwnerLoginBody } from "@workspace/api-zod";
 
 const router = Router();
 
-const SESSION_KEY_PREFIX = "owner_auth_";
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "rate_limited", message: "Demasiados intentos. Probá de nuevo en unos minutos." },
+});
 
-
-router.post("/auth", async (req: Request, res: Response) => {
+router.post("/auth", loginLimiter, async (req: Request, res: Response) => {
   const parsed = OwnerLoginBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "bad_request", message: "Slug y PIN requeridos" });
@@ -33,12 +40,13 @@ router.post("/auth", async (req: Request, res: Response) => {
     return;
   }
 
-  if (shop.ownerPin !== pin) {
+  const ok = await bcrypt.compare(pin, shop.ownerPin);
+  if (!ok) {
     res.status(401).json({ error: "invalid_credentials", message: "PIN incorrecto" });
     return;
   }
 
-  (req.session as any)[SESSION_KEY_PREFIX + slug] = true;
+  req.session.owners = { ...(req.session.owners ?? {}), [slug]: true };
   res.json({ ok: true, barbershopName: shop.name });
 });
 
@@ -49,7 +57,7 @@ router.get("/auth/check", async (req: Request, res: Response) => {
     return;
   }
 
-  const authenticated = !!(req.session as any)[SESSION_KEY_PREFIX + slug];
+  const authenticated = !!req.session.owners?.[slug];
 
   if (!authenticated) {
     res.json({ authenticated: false, barbershopName: null });
@@ -65,9 +73,9 @@ router.get("/auth/check", async (req: Request, res: Response) => {
 });
 
 router.post("/auth/logout", async (req: Request, res: Response) => {
-  const slug = req.body?.slug as string;
-  if (slug) {
-    delete (req.session as any)[SESSION_KEY_PREFIX + slug];
+  const slug = req.body?.slug as string | undefined;
+  if (slug && req.session.owners) {
+    delete req.session.owners[slug];
   }
   res.json({ ok: true });
 });

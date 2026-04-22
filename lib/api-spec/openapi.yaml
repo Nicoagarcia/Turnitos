@@ -23,6 +23,8 @@ tags:
     description: Dashboard analytics
   - name: manage-auth
     description: Owner panel authentication
+  - name: admin-auth
+    description: Super-admin panel authentication
 
 paths:
   /healthz:
@@ -547,6 +549,61 @@ paths:
                     type: boolean
                 required: [ok]
 
+  /admin/auth:
+    post:
+      operationId: adminLogin
+      tags: [admin-auth]
+      summary: Authenticate as super-admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/auth/check:
+    get:
+      operationId: adminAuthCheck
+      tags: [admin-auth]
+      summary: Check if super-admin session is active
+      responses:
+        "200":
+          description: Auth status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAuthStatus"
+
+  /admin/auth/logout:
+    post:
+      operationId: adminLogout
+      tags: [admin-auth]
+      summary: Log out super-admin session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                required: [ok]
+
 components:
   schemas:
     HealthStatus:
@@ -690,6 +747,39 @@ components:
         authenticated:
           type: boolean
         barbershopName:
+          type: string
+          nullable: true
+      required:
+        - authenticated
+
+    AdminLoginBody:
+      type: object
+      properties:
+        user:
+          type: string
+        password:
+          type: string
+      required:
+        - user
+        - password
+
+    AdminLoginResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        user:
+          type: string
+      required:
+        - ok
+        - user
+
+    AdminAuthStatus:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        user:
           type: string
           nullable: true
       required:

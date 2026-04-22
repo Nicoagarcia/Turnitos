@@ -6,6 +6,7 @@ import servicesRouter from "./services";
 import appointmentsRouter from "./appointments";
 import dashboardRouter from "./dashboard";
 import manageAuthRouter from "./manage-auth";
+import adminAuthRouter from "./admin-auth";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use("/services", servicesRouter);
 router.use("/appointments", appointmentsRouter);
 router.use("/dashboard", dashboardRouter);
 router.use("/manage", manageAuthRouter);
+router.use("/admin", adminAuthRouter);
 
 export default router;

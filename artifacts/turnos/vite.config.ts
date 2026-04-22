@@ -2,7 +2,19 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { config as loadEnv } from "dotenv";
+
+// Load the workspace-level .env so API_PORT / FRONT_PORT / BASE_PATH work
+// without having to export them manually.
+loadEnv({ path: path.resolve(import.meta.dirname, "..", "..", ".env") });
+
+// In dev we map FRONT_PORT -> PORT (vite expects PORT).
+if (!process.env.PORT && process.env.FRONT_PORT) {
+  process.env.PORT = process.env.FRONT_PORT;
+}
+if (!process.env.BASE_PATH) {
+  process.env.BASE_PATH = "/";
+}
 
 const rawPort = process.env.PORT;
 
@@ -26,26 +38,11 @@ if (!basePath) {
   );
 }
 
+const apiPort = process.env.API_PORT ?? "8080";
+
 export default defineConfig({
   base: basePath,
-  plugins: [
-    react(),
-    tailwindcss(),
-    runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== "production" &&
-    process.env.REPL_ID !== undefined
-      ? [
-          await import("@replit/vite-plugin-cartographer").then((m) =>
-            m.cartographer({
-              root: path.resolve(import.meta.dirname, ".."),
-            }),
-          ),
-          await import("@replit/vite-plugin-dev-banner").then((m) =>
-            m.devBanner(),
-          ),
-        ]
-      : []),
-  ],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),
@@ -65,6 +62,12 @@ export default defineConfig({
     fs: {
       strict: true,
       deny: ["**/.*"],
+    },
+    proxy: {
+      "/api": {
+        target: `http://localhost:${apiPort}`,
+        changeOrigin: true,
+      },
     },
   },
   preview: {

@@ -5,7 +5,8 @@ import {
   branchesTable,
   servicesTable,
 } from "@workspace/db";
-import { and, eq, gte, lte, count, sql, desc, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray } from "drizzle-orm";
+import { assertBarbershopAccess } from "../middlewares/auth";
 
 const router = Router();
 
@@ -15,6 +16,7 @@ router.get("/stats", async (req: Request, res: Response) => {
     res.status(400).json({ error: "bad_request", message: "barbershopId is required" });
     return;
   }
+  if (!(await assertBarbershopAccess(req, res, barbershopId))) return;
 
   const branches = await db
     .select()
@@ -85,6 +87,7 @@ router.get("/upcoming", async (req: Request, res: Response) => {
     res.status(400).json({ error: "bad_request", message: "barbershopId is required" });
     return;
   }
+  if (!(await assertBarbershopAccess(req, res, barbershopId))) return;
 
   const branches = await db
     .select()

@@ -8,20 +8,26 @@ import {
   UpdateServiceBody,
   DeleteServiceParams,
 } from "@workspace/api-zod";
+import { assertBranchAccess, assertServiceAccess } from "../middlewares/auth";
 
 const router = Router();
 
+// Owner or admin: create a service under a branch.
 router.post("/", async (req: Request, res: Response) => {
   const body = CreateServiceBody.parse(req.body);
+  if (!(await assertBranchAccess(req, res, body.branchId))) return;
   const [service] = await db.insert(servicesTable).values({
     ...body,
     price: String(body.price),
   }).returning();
-  res.status(201).json({ ...service, price: Number(service.price) });
+  res.status(201).json({ ...service, price: Number(service!.price) });
 });
 
+// Owner or admin: update service.
 router.put("/:id", async (req: Request, res: Response) => {
   const { id } = UpdateServiceParams.parse({ id: Number(req.params.id) });
+  if (!(await assertServiceAccess(req, res, id))) return;
+
   const body = UpdateServiceBody.parse(req.body);
 
   const [service] = await db
@@ -37,8 +43,10 @@ router.put("/:id", async (req: Request, res: Response) => {
   res.json({ ...service, price: Number(service.price) });
 });
 
+// Owner or admin: delete service.
 router.delete("/:id", async (req: Request, res: Response) => {
   const { id } = DeleteServiceParams.parse({ id: Number(req.params.id) });
+  if (!(await assertServiceAccess(req, res, id))) return;
   await db.delete(servicesTable).where(eq(servicesTable.id, id));
   res.status(204).send();
 });

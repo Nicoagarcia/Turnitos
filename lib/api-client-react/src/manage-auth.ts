@@ -32,9 +32,14 @@ export const ownerAuthCheck = (slug: string): Promise<OwnerAuthStatus> =>
     method: "GET",
   });
 
+type OwnerAuthCheckQueryOptions = Omit<
+  UseQueryOptions<OwnerAuthStatus, ErrorType<unknown>, OwnerAuthStatus>,
+  "queryKey" | "queryFn"
+>;
+
 export const useOwnerAuthCheck = (
   slug: string,
-  options?: { query?: UseQueryOptions<OwnerAuthStatus, ErrorType<unknown>, OwnerAuthStatus> },
+  options?: { query?: OwnerAuthCheckQueryOptions },
 ) => {
   return useQuery({
     queryKey: getOwnerAuthCheckQueryKey(slug),
